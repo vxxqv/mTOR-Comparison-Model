@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -16,9 +17,11 @@ class ExampleTest(unittest.TestCase):
             "04_mtor_trajectories.png", "05_radar_profile.png",
         }
         with TemporaryDirectory() as folder:
-            subprocess.run([sys.executable, str(script)], cwd=folder,
+            copied_script = Path(folder) / script.name
+            shutil.copy2(script, copied_script)
+            subprocess.run([sys.executable, str(copied_script)], cwd=folder,
                            env={**os.environ, "MPLBACKEND": "Agg"}, check=True, timeout=120)
-            output = Path(folder)
+            output = Path(folder) / "outputs"
             self.assertEqual({plot.name for plot in output.glob("*.png")}, expected)
             for name in expected:
                 with (output / name).open("rb") as plot:
